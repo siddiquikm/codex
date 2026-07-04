@@ -126,6 +126,7 @@ input,textarea{font-family:inherit;color:inherit}
 .delbtn{flex:none;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;
   height:34px;padding:0 10px;font-size:12px;color:var(--muted);font-weight:600}
 .delbtn.confirm{background:var(--crit);border-color:var(--crit);color:#fff}
+.rolesub{font-size:12.5px;color:var(--muted);margin:0 2px 2px;line-height:1.4}
 
 .totalrow{display:flex;align-items:center;gap:16px;padding:6px 2px 4px}
 .ring{width:74px;height:74px;flex:none;border-radius:50%;display:grid;place-items:center;position:relative}
@@ -293,6 +294,13 @@ const CATS=[
 const ALL_ITEMS=CATS.flatMap(c=>c.items.map(i=>i.key));
 const MAX=ALL_ITEMS.length*5;
 const SCALE=["Needs work","Fair","Good","Strong","Exceptional"];
+const ROSTER=[
+  {id:"seed1",name:"MedSender",role:"Zain Qayyum — Co-founder & CEO"},
+  {id:"seed2",name:"Waive Medical",role:"Tabassum Pasha — Co-founder"},
+  {id:"seed3",name:"AIdMD Technologies",role:"Vagif Kazimli (CEO) · Hamza Shah (CTO) · Yunus Kazimli (COO)"},
+  {id:"seed4",name:"Deosai Med Tech",role:"Basmaa Ali, MD — Founder & CEO"},
+];
+const ROSTER_V=2;
 
 /* ---------- State ---------- */
 let state=load();
@@ -301,9 +309,20 @@ let seedN=0;
 function perfRand(){seedN=(seedN*1103515245+12345)&0x7fffffff;return seedN%100000;}
 function load(){
   try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.startups)return s;}catch(e){}
-  const startups=[1,2,3,4].map(i=>({id:"seed"+i,name:"Presenter "+i,scores:{},notes:""}));
-  return{startups,currentId:startups[0].id,view:"score",theme:"auto",
+  const startups=ROSTER.map(r=>({id:r.id,name:r.name,role:r.role,scores:{},notes:""}));
+  return{startups,currentId:startups[0].id,view:"score",theme:"auto",rosterV:ROSTER_V,
     timer:{preset:"pitch",remaining:240,running:false,endAt:null}};
+}
+function migrate(){
+  let changed=false;
+  if(!state.rosterV||state.rosterV<ROSTER_V){
+    ROSTER.forEach((r,i)=>{
+      const st=state.startups.find(s=>s.id===r.id);
+      if(st&&(!st.name||st.name==="Presenter "+(i+1)||st.name===r.name)){st.name=r.name;st.role=r.role;changed=true;}
+    });
+    state.rosterV=ROSTER_V;changed=true;
+  }
+  if(changed)save();
 }
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
 
@@ -356,6 +375,7 @@ function renderScore(){
         <input class="nameinput" id="nameInput" value="${esc(s.name)}" placeholder="Presenter name" aria-label="Presenter name">
         <button class="delbtn" id="delBtn" data-armed="0">Remove</button>
       </div>
+      ${s.role?`<div class="rolesub">${esc(s.role)}</div>`:""}
       <div class="totalrow">
         <div class="ring" style="background:conic-gradient(var(--brand) ${ringAngle}deg, var(--surface-2) 0)">
           <div class="rv"><b>${total(s)}</b><span>/ ${MAX}</span></div>
@@ -495,6 +515,7 @@ function buildReport(){
   out+="————————————————————————\n";
   ranked.forEach((s,i)=>{
     out+=`${i+1}. ${s.name||"Untitled"} — ${total(s)}/${MAX}\n`;
+    if(s.role)out+=`   ${s.role}\n`;
     out+=`   Problem ${catTotal(s,CATS[0])}/15 · Solution ${catTotal(s,CATS[1])}/15 · Presentation ${catTotal(s,CATS[2])}/15\n`;
     if(s.notes.trim())out+=`   Notes: ${s.notes.trim()}\n`;
   });
@@ -559,6 +580,7 @@ $("#tabBoard").addEventListener("click",()=>setView("board"));
 $("#settingsBtn").addEventListener("click",openSettings);
 
 /* ---------- Boot ---------- */
+migrate();
 applyTheme();applyJudge();
 renderScore();
 if(state.timer.running){ // resume: recompute from stored remaining (endAt not reliable across reloads)
