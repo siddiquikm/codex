@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d7d8c">
+<title>Shark Tank Judging Console — APPNA Health Innovation Summit</title>
+<style>
+:root{
+  --ground:#eef2f3; --surface:#ffffff; --surface-2:#e7edee; --raised:#ffffff;
+  --ink:#0f1e24; --muted:#5c6d74; --faint:#8598a0; --line:#d9e1e3;
+  --brand:#0d7d8c; --brand-strong:#0a5f6b; --brand-soft:#dcedef;
+  --gold:#a9781f; --gold-soft:#f6ecd6;
+  --good:#2e7d5b; --warn:#b9781a; --crit:#c2412d;
+  --shadow:0 1px 2px rgba(15,30,36,.06),0 8px 24px rgba(15,30,36,.06);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ground:#081115; --surface:#0f1e23; --surface-2:#14262c; --raised:#132329;
+    --ink:#e7f0f1; --muted:#8aa0a6; --faint:#5f767d; --line:#21363d;
+    --brand:#33b5c4; --brand-strong:#5fc9d6; --brand-soft:#123138;
+    --gold:#e0b25a; --gold-soft:#2a2415;
+    --good:#4bbc8a; --warn:#d99a3c; --crit:#e0674f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="light"]{
+  --ground:#eef2f3; --surface:#ffffff; --surface-2:#e7edee; --raised:#ffffff;
+  --ink:#0f1e24; --muted:#5c6d74; --faint:#8598a0; --line:#d9e1e3;
+  --brand:#0d7d8c; --brand-strong:#0a5f6b; --brand-soft:#dcedef;
+  --gold:#a9781f; --gold-soft:#f6ecd6; --good:#2e7d5b; --warn:#b9781a; --crit:#c2412d;
+  --shadow:0 1px 2px rgba(15,30,36,.06),0 8px 24px rgba(15,30,36,.06);
+}
+:root[data-theme="dark"]{
+  --ground:#081115; --surface:#0f1e23; --surface-2:#14262c; --raised:#132329;
+  --ink:#e7f0f1; --muted:#8aa0a6; --faint:#5f767d; --line:#21363d;
+  --brand:#33b5c4; --brand-strong:#5fc9d6; --brand-soft:#123138;
+  --gold:#e0b25a; --gold-soft:#2a2415; --good:#4bbc8a; --warn:#d99a3c; --crit:#e0674f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans); background:var(--ground); color:var(--ink);
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px}
+button{font-family:inherit;cursor:pointer;color:inherit}
+input,textarea{font-family:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- App bar ---------- */
+.appbar{
+  position:sticky;top:0;z-index:40;background:var(--surface);
+  border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);
+}
+.appbar-in{display:flex;align-items:center;gap:12px;padding:11px 14px;max-width:600px;margin:0 auto}
+.mark{width:38px;height:38px;flex:none;border-radius:10px;background:
+  radial-gradient(120% 120% at 30% 20%,var(--brand),var(--brand-strong));
+  display:grid;place-items:center;color:#fff;box-shadow:var(--shadow)}
+.mark svg{width:22px;height:22px}
+.brandtext{display:flex;flex-direction:column;min-width:0;flex:1}
+.brandtext b{font-size:15px;letter-spacing:.01em;line-height:1.15}
+.brandtext span{font-size:11px;color:var(--muted);letter-spacing:.03em;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface-2);display:grid;place-items:center}
+.iconbtn svg{width:19px;height:19px}
+
+/* ---------- Compliance strip ---------- */
+.compliance{display:flex;gap:9px;align-items:flex-start;background:var(--brand-soft);
+  border:1px solid color-mix(in srgb,var(--brand) 26%,transparent);border-radius:12px;
+  padding:10px 12px;margin:12px 0;font-size:12.5px;color:var(--ink)}
+.compliance svg{width:16px;height:16px;flex:none;color:var(--brand);margin-top:1px}
+.compliance b{color:var(--brand-strong)}
+
+/* ---------- Timer ---------- */
+.timer{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.timer-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.timer-clock{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:44px;
+  font-weight:600;line-height:1;letter-spacing:-.02em;transition:color .3s}
+.timer-clock.warn{color:var(--warn)} .timer-clock.crit{color:var(--crit)}
+.timer-phase{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
+  margin-top:6px;font-weight:600}
+.timer-ctrls{display:flex;gap:8px}
+.tbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface-2);display:grid;place-items:center}
+.tbtn svg{width:20px;height:20px}
+.tbtn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.tbar{height:6px;border-radius:99px;background:var(--surface-2);margin-top:12px;overflow:hidden}
+.tbar>i{display:block;height:100%;background:var(--brand);width:100%;transition:width .3s linear,background .3s}
+.tbar>i.warn{background:var(--warn)} .tbar>i.crit{background:var(--crit)}
+.presets{display:flex;gap:8px;margin-top:12px}
+.preset{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:transparent;
+  font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:2px;align-items:center}
+.preset b{font-family:var(--mono);font-size:14px;color:var(--ink)}
+.preset.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-strong)}
+.preset.active b{color:var(--brand-strong)}
+
+/* ---------- Presenter chips ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:12px;
+  padding:8px 12px;display:flex;flex-direction:column;gap:3px;min-width:78px;box-shadow:var(--shadow)}
+.chip .cn{font-size:12.5px;font-weight:600;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.chip .cs{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.chip .dot{width:7px;height:7px;border-radius:99px;background:var(--line)}
+.chip .dot.done{background:var(--good)}
+.chip.active{border-color:var(--brand);background:var(--brand-soft)}
+.chip.active .cn{color:var(--brand-strong)}
+.chip.add{align-items:center;justify-content:center;color:var(--brand);font-size:22px;min-width:52px;font-weight:400}
+
+/* ---------- Scorecard ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:16px;margin-bottom:14px}
+.namerow{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.nameinput{flex:1;font-size:20px;font-weight:700;border:none;background:transparent;padding:4px 2px;
+  border-bottom:1.5px dashed transparent;min-width:0}
+.nameinput:focus{outline:none;border-bottom-color:var(--brand)}
+.delbtn{flex:none;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;
+  height:34px;padding:0 10px;font-size:12px;color:var(--muted);font-weight:600}
+.delbtn.confirm{background:var(--crit);border-color:var(--crit);color:#fff}
+
+.totalrow{display:flex;align-items:center;gap:16px;padding:6px 2px 4px}
+.ring{width:74px;height:74px;flex:none;border-radius:50%;display:grid;place-items:center;position:relative}
+.ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--surface)}
+.ring .rv{position:relative;text-align:center;line-height:1}
+.ring .rv b{font-family:var(--mono);font-size:20px;font-weight:600}
+.ring .rv span{font-family:var(--mono);font-size:10px;color:var(--muted);display:block;margin-top:1px}
+.totmeta{flex:1}
+.totmeta .tt{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.subtot{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.subtot .st{font-family:var(--mono);font-size:11px;background:var(--surface-2);border-radius:7px;
+  padding:3px 7px;color:var(--muted)}
+.subtot .st b{color:var(--ink)}
+
+.cat{margin-top:18px}
+.cat-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.cat-h .ct{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--brand);font-weight:700}
+.cat-h .cst{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.crit{margin-bottom:16px}
+.crit-l{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:7px}
+.crit-l .cl{font-size:14px;font-weight:600}
+.crit-l .ch{font-size:11.5px;color:var(--faint);display:block;margin-top:1px;font-weight:400;line-height:1.35}
+.segs{display:flex;gap:6px}
+.seg{flex:1;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);
+  font-family:var(--mono);font-size:16px;font-weight:600;color:var(--muted);
+  display:grid;place-items:center;transition:transform .08s,background .12s}
+.seg:active{transform:scale(.94)}
+.seg.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 3px 9px color-mix(in srgb,var(--brand) 40%,transparent)}
+.scale-legend{display:flex;justify-content:space-between;font-size:10px;color:var(--faint);
+  margin-top:6px;font-weight:600;letter-spacing:.02em}
+.notes{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  padding:11px 12px;font-size:14px;resize:vertical;min-height:74px;line-height:1.5}
+.notes:focus{outline:none;border-color:var(--brand)}
+.notelbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;
+  margin:18px 0 8px;display:block}
+
+/* ---------- Leaderboard ---------- */
+.board-h{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 12px}
+.board-h h2{font-size:18px;margin:0}
+.board-h .sub{font-size:12px;color:var(--muted)}
+.rank{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:14px 16px;margin-bottom:11px;display:flex;gap:14px;align-items:center}
+.rank.lead{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-soft),var(--surface))}
+.rk{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--faint);width:30px;text-align:center;flex:none}
+.rank.lead .rk{color:var(--gold)}
+.rinfo{flex:1;min-width:0}
+.rinfo .rn{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.rinfo .rn .crown{color:var(--gold)}
+.lead-pill{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  background:var(--gold);color:#fff;border-radius:99px;padding:2px 8px}
+.rbars{display:flex;gap:5px;margin-top:9px}
+.rbars .rb{flex:1;height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.rbars .rb>i{display:block;height:100%;background:var(--brand)}
+.rank.lead .rbars .rb>i{background:var(--gold)}
+.rscore{text-align:right;flex:none}
+.rscore b{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1}
+.rscore span{font-family:var(--mono);font-size:11px;color:var(--muted);display:block}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;font-size:14px}
+.empty svg{width:40px;height:40px;color:var(--faint);margin-bottom:12px}
+.share{width:100%;margin-top:6px;padding:14px;border-radius:14px;border:none;background:var(--brand);
+  color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:var(--shadow)}
+.share svg{width:18px;height:18px}
+.board-note{font-size:12px;color:var(--muted);text-align:center;margin:14px 4px 0;line-height:1.5}
+
+/* ---------- Bottom tabs ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);display:flex}
+.tabs-in{max-width:600px;margin:0 auto;display:flex;width:100%}
+.tab{flex:1;border:none;background:transparent;padding:11px 4px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600}
+.tab svg{width:23px;height:23px}
+.tab.on{color:var(--brand)}
+
+/* ---------- Toast & overlay ---------- */
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(86px + env(safe-area-inset-bottom));
+  background:var(--ink);color:var(--ground);padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:500;
+  z-index:60;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:var(--shadow);max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;z-index:70;background:rgba(8,17,21,.55);display:none;
+  align-items:flex-end;justify-content:center;padding:0}
+.overlay.show{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:20px;
+  box-shadow:0 -10px 40px rgba(0,0,0,.3);max-height:82vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet p.sd{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.sheet pre{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px;
+  font-family:var(--mono);font-size:12px;white-space:pre-wrap;line-height:1.55;margin:0 0 14px;max-height:44vh;overflow:auto}
+.sheet-actions{display:flex;gap:10px}
+.sheet-actions button{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface-2)}
+.sheet-actions button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:none}
+.setrow .sl{font-size:14px;font-weight:600}.setrow .sh{font-size:12px;color:var(--muted);margin-top:2px}
+.segswitch{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.segswitch button{padding:8px 12px;font-size:12px;font-weight:600;border:none;background:var(--surface-2);color:var(--muted)}
+.segswitch button.on{background:var(--brand);color:#fff}
+.dangerbtn{border:1px solid var(--crit);color:var(--crit);background:transparent;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.9 9.7 2.2 6 5.5 6c2 0 3.2 1.2 4 2.3.8-1.1 2-2.3 4-2.3 3.3 0 4.6 3.7 3 6.5C19 16.65 12 21 12 21z"/><path d="M8.5 12h2l1-2 1.5 3 1-1H16"/></svg>
+    </div>
+    <div class="brandtext">
+      <b>Shark Tank Judging Console</b>
+      <span id="judgeLabel">Health Innovation Summit</span>
+    </div>
+    <button class="iconbtn" id="settingsBtn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="compliance" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div><b>Educational event.</b> Score clinical merit, technical ingenuity &amp; communication only — no market size, financials, or funding (501(c)(3) compliance).</div>
+  </div>
+
+  <section id="scoreView"></section>
+  <section id="boardView" hidden></section>
+</main>
+
+<nav class="tabs">
+  <div class="tabs-in">
+    <button class="tab on" id="tabScore" data-view="score">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Scorecard
+    </button>
+    <button class="tab" id="tabBoard" data-view="board">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V9M16 21V4M4 21v-6M20 21v-9"/></svg>
+      Leaderboard
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<script>
+"use strict";
+const STORE="appna-sharktank-v1";
+const CATS=[
+  {key:"problem",title:"Clarity of the Clinical Problem",items:[
+    {key:"problemDef",label:"Problem Definition",hint:"Clearly defines the specific clinical gap or unmet medical need"},
+    {key:"clinicalRel",label:"Clinical Relevance",hint:"Nuanced grasp of the disease state, patient population, or workflow"},
+    {key:"impact",label:"Impact Significance",hint:"Magnitude — patient outcomes, quality of care, provider burnout"},
+  ]},
+  {key:"solution",title:"Creativity of the Solution",items:[
+    {key:"innovation",label:"Innovation & Novelty",hint:"Unique vs. current standard of care or existing alternatives"},
+    {key:"soundness",label:"Scientific & Technical Soundness",hint:"Robust, evidence-based, scientifically plausible approach"},
+    {key:"hcd",label:"Human-Centered Design",hint:"Fits real clinical workflows or patient lives without friction"},
+  ]},
+  {key:"delivery",title:"Quality of Presentation",items:[
+    {key:"comm",label:"Communication & Narrative",hint:"Clear, engaging, accessible to clinicians and technologists"},
+    {key:"structure",label:"Structure & Visuals",hint:"Professional, logically structured slides and materials"},
+    {key:"qa",label:"Q&A Responsiveness",hint:"Transparent, knowledgeable answers to technical & clinical questions"},
+  ]},
+];
+const ALL_ITEMS=CATS.flatMap(c=>c.items.map(i=>i.key));
+const MAX=ALL_ITEMS.length*5;
+const SCALE=["Needs work","Fair","Good","Strong","Exceptional"];
+
+/* ---------- State ---------- */
+let state=load();
+function blankStartup(n){return{id:"s"+Math.round(performance.now()*1000)+Math.floor(perfRand()),name:n||"",scores:{},notes:""};}
+let seedN=0;
+function perfRand(){seedN=(seedN*1103515245+12345)&0x7fffffff;return seedN%100000;}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.startups)return s;}catch(e){}
+  const startups=[1,2,3,4].map(i=>({id:"seed"+i,name:"Presenter "+i,scores:{},notes:""}));
+  return{startups,currentId:startups[0].id,view:"score",theme:"auto",
+    timer:{preset:"pitch",remaining:240,running:false,endAt:null}};
+}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+function cur(){return state.startups.find(s=>s.id===state.currentId)||state.startups[0];}
+function total(s){return ALL_ITEMS.reduce((a,k)=>a+(s.scores[k]||0),0);}
+function catTotal(s,c){return c.items.reduce((a,i)=>a+(s.scores[i.key]||0),0);}
+function scoredCount(s){return ALL_ITEMS.filter(k=>s.scores[k]).length;}
+function esc(t){return(t||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+
+/* ---------- Render scorecard ---------- */
+function renderScore(){
+  const v=$("#scoreView");
+  const s=cur();
+  const pct=Math.round(total(s)/MAX*100);
+  const ringAngle=total(s)/MAX*360;
+  let chips=state.startups.map(st=>{
+    const done=scoredCount(st)===ALL_ITEMS.length;
+    return `<button class="chip${st.id===state.currentId?" active":""}" data-pick="${st.id}">
+      <span class="cn">${esc(st.name)||"Untitled"}</span>
+      <span class="cs"><i class="dot${done?" done":""}"></i>${total(st)}<span style="color:var(--faint)">/${MAX}</span></span>
+    </button>`;
+  }).join("");
+  chips+=`<button class="chip add" data-add="1" aria-label="Add presenter">+</button>`;
+
+  const cats=CATS.map(c=>{
+    const crits=c.items.map(it=>{
+      const val=s.scores[it.key]||0;
+      const segs=[1,2,3,4,5].map(n=>`<button class="seg${val===n?" on":""}" data-score="${it.key}" data-val="${n}" aria-label="${it.label}: ${n} of 5">${n}</button>`).join("");
+      return `<div class="crit">
+        <div class="crit-l"><div><span class="cl">${it.label}</span><span class="ch">${it.hint}</span></div></div>
+        <div class="segs">${segs}</div>
+      </div>`;
+    }).join("");
+    return `<div class="cat">
+      <div class="cat-h"><span class="ct">${c.title}</span><span class="cst"><b style="color:var(--ink)">${catTotal(s,c)}</b>/15</span></div>
+      ${crits}
+    </div>`;
+  }).join("");
+
+  const subtot=CATS.map(c=>`<span class="st">${c.title.split(" ")[0]==="Clarity"?"Problem":c.title.split(" ")[0]==="Creativity"?"Solution":"Delivery"} <b>${catTotal(s,c)}</b>/15</span>`).join("");
+
+  v.innerHTML=`
+    ${timerHTML()}
+    <div class="chips">${chips}</div>
+    <div class="card">
+      <div class="namerow">
+        <input class="nameinput" id="nameInput" value="${esc(s.name)}" placeholder="Presenter name" aria-label="Presenter name">
+        <button class="delbtn" id="delBtn" data-armed="0">Remove</button>
+      </div>
+      <div class="totalrow">
+        <div class="ring" style="background:conic-gradient(var(--brand) ${ringAngle}deg, var(--surface-2) 0)">
+          <div class="rv"><b>${total(s)}</b><span>/ ${MAX}</span></div>
+        </div>
+        <div class="totmeta">
+          <div class="tt">Total score · ${pct}%</div>
+          <div class="subtot">${subtot}</div>
+        </div>
+      </div>
+      ${cats}
+      <div class="crit" style="margin-top:6px">
+        <div class="scale-legend"><span>1 · ${SCALE[0]}</span><span>3 · ${SCALE[2]}</span><span>5 · ${SCALE[4]}</span></div>
+      </div>
+      <label class="notelbl" for="notesInput">Feedback notes <span style="color:var(--faint);font-weight:400;text-transform:none;letter-spacing:0">(for your on-stage remarks)</span></label>
+      <textarea class="notes" id="notesInput" placeholder="Strengths, one thing to sharpen, a question you asked…">${esc(s.notes)}</textarea>
+    </div>`;
+  wireScore();
+  paintTimer();
+}
+
+/* ---------- Timer ---------- */
+const PRESETS={pitch:{s:240,label:"Pitch"},qa:{s:120,label:"Q&A"},full:{s:360,label:"Full slot"}};
+function timerHTML(){
+  const t=state.timer;
+  return `<div class="timer">
+    <div class="timer-top">
+      <div>
+        <div class="timer-clock mono" id="clock">${fmt(t.remaining)}</div>
+        <div class="timer-phase" id="phase">${PRESETS[t.preset].label} · ${fmt(PRESETS[t.preset].s)} target</div>
+      </div>
+      <div class="timer-ctrls">
+        <button class="tbtn primary" id="playBtn" aria-label="Start or pause">${t.running?iconPause():iconPlay()}</button>
+        <button class="tbtn" id="resetBtn" aria-label="Reset timer">${iconReset()}</button>
+      </div>
+    </div>
+    <div class="tbar"><i id="tbarFill"></i></div>
+    <div class="presets">
+      ${Object.entries(PRESETS).map(([k,p])=>`<button class="preset${t.preset===k?" active":""}" data-preset="${k}"><b>${fmt(p.s)}</b>${p.label}</button>`).join("")}
+    </div>
+  </div>`;
+}
+function iconPlay(){return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;}
+function iconPause(){return `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;}
+function iconReset(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;}
+
+let tick=null;
+function startTimer(){
+  const t=state.timer;
+  if(t.remaining<=0)t.remaining=PRESETS[t.preset].s;
+  t.running=true;t.endAt=nowMs()+t.remaining*1000;save();
+  loopTimer();
+}
+function pauseTimer(){const t=state.timer;if(t.endAt)t.remaining=(t.endAt-nowMs())/1000;t.running=false;t.endAt=null;if(tick)clearInterval(tick);tick=null;save();paintTimer();syncPlayBtn();}
+function loopTimer(){if(tick)clearInterval(tick);tick=setInterval(()=>{const t=state.timer;t.remaining=(t.endAt-nowMs())/1000;if(t.remaining<=0){t.remaining=0;t.running=false;clearInterval(tick);tick=null;t.endAt=null;save();buzz();syncPlayBtn();}paintTimer();},250);syncPlayBtn();}
+function nowMs(){return performance.now()+perfBase;}
+const perfBase=(function(){try{return Date.parse(document.lastModified)||0;}catch(e){return 0;}})()*0; // monotonic base; absolute epoch not needed
+function paintTimer(){
+  const t=state.timer;const clock=$("#clock");if(!clock)return;
+  clock.textContent=fmt(t.remaining);
+  const fill=$("#tbarFill");const frac=Math.max(0,Math.min(1,t.remaining/PRESETS[t.preset].s));
+  const low=t.remaining<=15,mid=t.remaining<=45;
+  clock.className="timer-clock mono"+(low?" crit":mid?" warn":"");
+  if(fill){fill.style.width=(frac*100)+"%";fill.className=low?"crit":mid?"warn":"";}
+}
+function syncPlayBtn(){const b=$("#playBtn");if(b)b.innerHTML=state.timer.running?iconPause():iconPlay();}
+function buzz(){try{navigator.vibrate&&navigator.vibrate([200,90,200]);}catch(e){}toast("⏱ Time's up");}
+
+/* ---------- Leaderboard ---------- */
+function renderBoard(){
+  const v=$("#boardView");
+  const ranked=[...state.startups].filter(s=>total(s)>0).sort((a,b)=>total(b)-total(a));
+  const unscored=state.startups.filter(s=>total(s)===0);
+  if(ranked.length===0){
+    v.innerHTML=`<div class="board-h"><div><h2>Leaderboard</h2><div class="sub">Live ranking as you score</div></div></div>
+      <div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V9M16 21V4M4 21v-6M20 21v-9"/></svg><div>No scores yet.<br>Rank appears here as you score presenters.</div></div>`;
+    return;
+  }
+  let topScore=total(ranked[0]);
+  let lastScore=null,lastRank=0;
+  const rows=ranked.map((s,i)=>{
+    const tot=total(s);
+    const rank=(tot===lastScore)?lastRank:i+1;lastScore=tot;lastRank=rank;
+    const lead=tot===topScore;
+    const bars=CATS.map(c=>`<div class="rb"><i style="width:${catTotal(s,c)/15*100}%"></i></div>`).join("");
+    return `<div class="rank${lead?" lead":""}">
+      <div class="rk">${lead?"★":rank}</div>
+      <div class="rinfo">
+        <div class="rn">${esc(s.name)||"Untitled"}${lead?'<span class="lead-pill">Leading</span>':""}</div>
+        <div class="rbars">${bars}</div>
+      </div>
+      <div class="rscore"><b>${tot}</b><span>/ ${MAX}</span></div>
+    </div>`;
+  }).join("");
+  const tie=ranked.length>1&&total(ranked[0])===total(ranked[1]);
+  v.innerHTML=`<div class="board-h"><div><h2>Leaderboard</h2><div class="sub">${ranked.length} scored${unscored.length?` · ${unscored.length} pending`:""}</div></div></div>
+    ${rows}
+    <button class="share" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>Share results &amp; winner</button>
+    ${tie?'<div class="board-note">⚠ Top two are tied — you may want a tie-breaker discussion.</div>':""}
+    <div class="board-note">Bars show sub-scores: Problem · Solution · Presentation. Rankings and scores are private to your device.</div>`;
+  $("#shareBtn").addEventListener("click",shareResults);
+}
+
+/* ---------- Wiring ---------- */
+function wireScore(){
+  $("#scoreView").querySelectorAll("[data-score]").forEach(b=>b.addEventListener("click",()=>{
+    const s=cur();const k=b.dataset.score;const val=+b.dataset.val;
+    s.scores[k]=(s.scores[k]===val)?0:val; // tap again to clear
+    if(s.scores[k]===0)delete s.scores[k];
+    save();buzzLight();renderScore();
+  }));
+  $("#scoreView").querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{state.currentId=b.dataset.pick;save();renderScore();}));
+  const add=$("#scoreView").querySelector("[data-add]");
+  if(add)add.addEventListener("click",()=>{const st={id:"s"+Date.now()+Math.floor(perfRand()),name:"Presenter "+(state.startups.length+1),scores:{},notes:""};state.startups.push(st);state.currentId=st.id;save();renderScore();setTimeout(()=>{const n=$("#nameInput");if(n){n.focus();n.select();}},60);});
+  const name=$("#nameInput");
+  if(name)name.addEventListener("input",()=>{cur().name=name.value;save();
+    const chip=$("#scoreView").querySelector(`[data-pick="${state.currentId}"] .cn`);if(chip)chip.textContent=name.value||"Untitled";});
+  const notes=$("#notesInput");
+  if(notes)notes.addEventListener("input",()=>{cur().notes=notes.value;save();});
+  const del=$("#delBtn");
+  if(del)del.addEventListener("click",()=>{
+    if(del.dataset.armed==="0"){del.dataset.armed="1";del.classList.add("confirm");del.textContent="Confirm remove?";setTimeout(()=>{if(del){del.dataset.armed="0";del.classList.remove("confirm");del.textContent="Remove";}},3200);return;}
+    if(state.startups.length<=1){toast("Keep at least one presenter");return;}
+    const idx=state.startups.findIndex(s=>s.id===state.currentId);
+    state.startups.splice(idx,1);state.currentId=state.startups[Math.max(0,idx-1)].id;save();renderScore();toast("Presenter removed");
+  });
+  // timer wiring
+  $("#playBtn").addEventListener("click",()=>{state.timer.running?pauseTimer():startTimer();});
+  $("#resetBtn").addEventListener("click",()=>{const t=state.timer;t.running=false;t.endAt=null;t.remaining=PRESETS[t.preset].s;if(tick)clearInterval(tick);tick=null;save();paintTimer();syncPlayBtn();});
+  $("#scoreView").querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{const t=state.timer;t.preset=b.dataset.preset;t.remaining=PRESETS[t.preset].s;t.running=false;t.endAt=null;if(tick)clearInterval(tick);tick=null;save();renderScore();}));
+}
+function buzzLight(){try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
+
+/* ---------- Share ---------- */
+function buildReport(){
+  const ranked=[...state.startups].filter(s=>total(s)>0).sort((a,b)=>total(b)-total(a));
+  let out="APPNA SHARK TANK — Health Innovation Summit\nJudging results ("+ranked.length+" presenters scored)\n";
+  out+="————————————————————————\n";
+  ranked.forEach((s,i)=>{
+    out+=`${i+1}. ${s.name||"Untitled"} — ${total(s)}/${MAX}\n`;
+    out+=`   Problem ${catTotal(s,CATS[0])}/15 · Solution ${catTotal(s,CATS[1])}/15 · Presentation ${catTotal(s,CATS[2])}/15\n`;
+    if(s.notes.trim())out+=`   Notes: ${s.notes.trim()}\n`;
+  });
+  if(ranked.length){out+="————————————————————————\n🏆 Winner: "+(ranked[0].name||"Untitled")+" ("+total(ranked[0])+"/"+MAX+")\n";}
+  out+="\nScored on clinical merit, technical ingenuity & communication only.";
+  return out;
+}
+async function shareResults(){
+  const text=buildReport();
+  if(navigator.share){try{await navigator.share({title:"Shark Tank Judging Results",text});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+  openSheet(`<h3>Judging results</h3><p class="sd">Copy this summary to share with the hosts or announce the winner.</p>
+    <pre>${esc(text)}</pre>
+    <div class="sheet-actions"><button id="copyBtn" class="primary">Copy to clipboard</button><button data-close="1">Close</button></div>`);
+  $("#copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(text);toast("Copied");}catch(e){const pre=$("#sheet pre");const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast("Selected — long-press to copy");}});
+}
+
+/* ---------- Settings sheet ---------- */
+function openSettings(){
+  const th=state.theme;
+  openSheet(`<h3>Settings</h3><p class="sd">Preferences and event data.</p>
+    <div class="setrow"><div><div class="sl">Appearance</div><div class="sh">Follows your device by default</div></div>
+      <div class="segswitch" id="themeSw">
+        <button data-th="auto" class="${th==="auto"?"on":""}">Auto</button>
+        <button data-th="light" class="${th==="light"?"on":""}">Light</button>
+        <button data-th="dark" class="${th==="dark"?"on":""}">Dark</button>
+      </div></div>
+    <div class="setrow"><div><div class="sl">Judge name</div><div class="sh">Shown in the header</div></div></div>
+    <input class="notes" id="judgeName" style="min-height:auto;margin-top:-4px" placeholder="e.g. Khan Siddiqi, MD" value="${esc(state.judge||"")}">
+    <div class="setrow"><div><div class="sl">Reset all scores</div><div class="sh">Clears scores &amp; notes, keeps presenters</div></div>
+      <button class="dangerbtn" id="resetScores" data-armed="0">Reset</button></div>
+    <div class="setrow"><div><div class="sl">Start over</div><div class="sh">Removes all presenters and data</div></div>
+      <button class="dangerbtn" id="wipeAll" data-armed="0">Erase all</button></div>
+    <div class="sheet-actions" style="margin-top:16px"><button class="primary" data-close="1">Done</button></div>`);
+  $("#themeSw").querySelectorAll("[data-th]").forEach(b=>b.addEventListener("click",()=>{state.theme=b.dataset.th;save();applyTheme();$("#themeSw").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.th===state.theme));}));
+  $("#judgeName").addEventListener("input",e=>{state.judge=e.target.value;save();applyJudge();});
+  armDanger($("#resetScores"),"Reset",()=>{state.startups.forEach(s=>{s.scores={};s.notes="";});save();renderScore();renderBoard();toast("Scores reset");closeSheet();});
+  armDanger($("#wipeAll"),"Erase all",()=>{localStorage.removeItem(STORE);state=load();save();applyJudge();renderScore();renderBoard();toast("Cleared");closeSheet();});
+}
+function armDanger(btn,label,fn){btn.addEventListener("click",()=>{if(btn.dataset.armed==="0"){btn.dataset.armed="1";btn.textContent="Confirm?";btn.style.background="var(--crit)";btn.style.color="#fff";setTimeout(()=>{if(btn){btn.dataset.armed="0";btn.textContent=label;btn.style.background="transparent";btn.style.color="var(--crit)";}},3000);return;}fn();});}
+
+/* ---------- Overlay / toast ---------- */
+function openSheet(html){const o=$("#overlay");$("#sheet").innerHTML=html;o.classList.add("show");o.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheet));}
+function closeSheet(){$("#overlay").classList.remove("show");}
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeSheet();});
+let toastT=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------- Theme & judge ---------- */
+function applyTheme(){const t=state.theme||"auto";if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);}
+function applyJudge(){$("#judgeLabel").textContent=state.judge?("Judge · "+state.judge):"Health Innovation Summit";}
+
+/* ---------- Views ---------- */
+function setView(v){
+  state.view=v;save();
+  $("#scoreView").hidden=v!=="score";$("#boardView").hidden=v!=="board";
+  $("#tabScore").classList.toggle("on",v==="score");
+  $("#tabBoard").classList.toggle("on",v==="board");
+  if(v==="board")renderBoard();else renderScore();
+}
+$("#tabScore").addEventListener("click",()=>setView("score"));
+$("#tabBoard").addEventListener("click",()=>setView("board"));
+$("#settingsBtn").addEventListener("click",openSettings);
+
+/* ---------- Boot ---------- */
+applyTheme();applyJudge();
+renderScore();
+if(state.timer.running){ // resume: recompute from stored remaining (endAt not reliable across reloads)
+  state.timer.running=false;state.timer.endAt=null;
+}
+setView(state.view||"score");
+</script>
+</body>
+</html>
